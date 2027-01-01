@@ -1,0 +1,51 @@
+name: Deploy Framevault Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Pages directory
+        run: |
+          mkdir -p pages-dist
+          cp public/pages.html pages-dist/index.html
+          cp public/pages.html pages-dist/pages.html
+          cp public/framevault-web.html pages-dist/framevault-web.html
+          cp public/framevault-tv.html pages-dist/framevault-tv.html
+          cp public/framevault-library.m3u pages-dist/framevault-library.m3u
+          cp public/icon.svg pages-dist/icon.svg
+          [ -f public/apple-touch-icon.png ] && cp public/apple-touch-icon.png pages-dist/ || true
+          [ -f public/pwa-192x192.png ] && cp public/pwa-192x192.png pages-dist/ || true
+          [ -f public/pwa-512x512.png ] && cp public/pwa-512x512.png pages-dist/ || true
+          touch pages-dist/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

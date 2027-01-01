@@ -34,14 +34,23 @@ export function ExportsPanel({catalog, sources, savedServers}: ExportsPanelProps
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#27272E] pb-6">
-        <h2 className="text-3xl font-bold tracking-tight text-white">Your Three Builds</h2>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-400">
-          Every export packages your FTP movie library ({catalog.length} titles), DhakaFlix{' '}
-          <span className="font-mono text-zinc-200">172.16.50.7 / .12 / .14</span> &amp;{' '}
-          <span className="font-mono text-zinc-200">fs.ebox.live</span> links, subtitle shortcuts,
-          and saved server bookmarks (passwords stripped).
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#27272E] pb-6">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-white">Your Three Builds</h2>
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-400">
+            Every export packages your FTP movie library ({catalog.length} titles), DhakaFlix{' '}
+            <span className="font-mono text-zinc-200">172.16.50.7 / .12 / .14</span> &amp;{' '}
+            <span className="font-mono text-zinc-200">fs.ebox.live</span> links, subtitle shortcuts,
+            and saved server bookmarks (passwords stripped).
+          </p>
+        </div>
+        <a
+          href="/pages.html"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#27272E] bg-[#1C1C21] px-4 py-2 text-sm font-medium text-white transition-colors hover:border-zinc-500 hover:bg-[#27272E]"
+        >
+          <FileCode className="h-4 w-4 text-[#E11D48]" aria-hidden="true" />
+          <span>Open Pages Hub</span>
+        </a>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

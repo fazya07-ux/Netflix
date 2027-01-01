@@ -3188,6 +3188,14 @@ async function createApp() {
   });
 
   const isProd = process.env.NODE_ENV === 'production';
+  const sendPagesHub = (_req: Request, res: Response) => {
+    const candidate = isProd
+      ? path.resolve(__dirname, 'dist', 'pages.html')
+      : path.resolve(__dirname, 'public', 'pages.html');
+    res.sendFile(candidate);
+  };
+  app.get(['/pages', '/webfiles', '/downloads'], sendPagesHub);
+
   if (isProd) {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));

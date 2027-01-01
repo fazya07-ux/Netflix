@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Framevault — Webfiles &amp; Deployment Pages</title>
+  <meta name="description" content="Direct access to Framevault standalone webfile, lightweight TV client, M3U playlist, and DhakaFlix BDIX server directories." />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0c;
+      --card: #141417;
+      --elevated: #1c1c21;
+      --line: #27272e;
+      --fg: #f4f4f6;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #e11d48;
+      --accent-hover: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top center, rgba(225, 29, 72, 0.12), transparent 46%), var(--bg);
+      color: var(--fg);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px 72px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+    .brand h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--elevated);
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: #27272e;
+      border-color: #3f3f46;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    section {
+      margin-top: 34px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .card.featured {
+      border-color: rgba(225, 29, 72, 0.55);
+    }
+    .meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .card h2 {
+      margin-top: 8px;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .server-list {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .server-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .server-row:first-child { border-top: none; }
+    .server-info { min-width: 0; }
+    .server-name { font-size: 15px; font-weight: 600; color: var(--fg); }
+    .server-url {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 2px;
+    }
+    .note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--elevated);
+      color: #f4f4f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./icon.svg" alt="Framevault" />
+        <div>
+          <h1>Framevault Deployment Pages</h1>
+          <p>Direct portal to your standalone webfiles, TV launcher, and DhakaFlix BDIX servers</p>
+        </div>
+      </div>
+      <a id="fullAppLink" class="btn primary" href="./">Open Full App</a>
+    </header>
+
+    <section>
+      <div class="section-title">Your Webfiles</div>
+      <div class="grid">
+        <article class="card featured">
+          <div>
+            <span class="meta">framevault-web.html · Standalone</span>
+            <h2>01. Standalone Webfile</h2>
+            <p>
+              Single self-contained HTML file that runs from any browser or disk with auto-sync for
+              all four DhakaFlix directories, inline video playback, and local <code>.srt</code> /
+              <code>.vtt</code> subtitle support.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="./framevault-web.html">Open Webfile</a>
+            <a class="btn" href="./framevault-web.html" download="framevault-web.html">Download</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="meta">framevault-tv.html · Smart TV</span>
+            <h2>02. Lightweight TV File</h2>
+            <p>
+              Minimal D-pad &amp; remote-friendly TV page with voice control and direct launch buttons
+              for English Movies, TV-WEB-Series, Hindi Movies, and English Movies (1080p).
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="./framevault-tv.html">Open TV File</a>
+            <a class="btn" href="./framevault-tv.html" download="framevault-tv.html">Download</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="meta">framevault-library.m3u · Playlist</span>
+            <h2>03. Kodi / VLC Playlist</h2>
+            <p>
+              Standard M3U playlist file for opening your saved FTP library directly inside VLC,
+              Kodi, Nova Video Player, or any IPTV player.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn" href="./framevault-library.m3u" download="framevault-library.m3u">Download M3U</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">DhakaFlix &amp; BDIX Directories</div>
+      <div class="server-list">
+        <div class="server-row">
+          <div class="server-info">
+            <span class="server-name">English Movies (DhakaFlix-7)</span>
+            <span class="server-url">http://172.16.50.7/DHAKA-FLIX-7/English%20Movies/</span>
+          </div>
+          <a class="btn" href="http://172.16.50.7/DHAKA-FLIX-7/English%20Movies/" target="_blank" rel="noopener noreferrer">Open Directory</a>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <span class="server-name">TV &amp; Web Series (DhakaFlix-12)</span>
+            <span class="server-url">http://172.16.50.12/DHAKA-FLIX-12/TV-WEB-Series/</span>
+          </div>
+          <a class="btn" href="http://172.16.50.12/DHAKA-FLIX-12/TV-WEB-Series/" target="_blank" rel="noopener noreferrer">Open Directory</a>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <span class="server-name">Hindi Movies (DhakaFlix-14)</span>
+            <span class="server-url">http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/</span>
+          </div>
+          <a class="btn" href="http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/" target="_blank" rel="noopener noreferrer">Open Directory</a>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <span class="server-name">English Movies 1080p (DhakaFlix-14)</span>
+            <span class="server-url">http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/</span>
+          </div>
+          <a class="btn" href="http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/" target="_blank" rel="noopener noreferrer">Open Directory</a>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <span class="server-name">Ebox Live (Secondary BDIX)</span>
+            <span class="server-url">http://fs.ebox.live/</span>
+          </div>
+          <a class="btn" href="http://fs.ebox.live/" target="_blank" rel="noopener noreferrer">Open Directory</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note">
+        <strong>Streaming from private 172.16.50.x servers:</strong>
+        Those BDIX addresses are only reachable on your ISP network. To enable live directory
+        scanning, auto-sync, and in-player transcoding locally, run
+        <code>npm install &amp;&amp; ALLOW_LAN_INDEX=true npm run dev</code> and open
+        <code>http://localhost:3000</code>.
+      </div>
+    </section>
+
+    <footer>
+      <span>Framevault · FTP &amp; BDIX Media Hub</span>
+      <span>Standalone Webfiles Portal</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var link = document.getElementById('fullAppLink');
+      if (!link) return;
+      if (location.hostname.indexOf('github.io') !== -1) {
+        link.href = 'https://ais-pre-chichwmrgsuxbef5dl7i5s-588595101959.asia-east1.run.app';
+        link.textContent = 'Open Hosted App';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    })();
+  </script>
+</body>
+</html>

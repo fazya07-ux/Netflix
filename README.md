@@ -14,10 +14,19 @@ A Netflix-inspired media hub built strictly for **FTP & BDIX servers**, with **a
 
 ## Direct Links to Your Ready-to-Use Files
 
+- **Deployment Pages Hub**: [`public/pages.html`](./public/pages.html) (served at `/pages`, `/webfiles`, and `/downloads`, and auto-deployed as the root of **GitHub Pages**)
 - **Standalone Webfile**: [`public/framevault-web.html`](./public/framevault-web.html) — single self-contained HTML file with auto-sync for all 4 DhakaFlix directories, inline video player, and `.srt`/`.vtt` loader.
 - **Lightweight TV File**: [`public/framevault-tv.html`](./public/framevault-tv.html) — minimal D-pad/remote Smart TV launcher with direct buttons for English Movies, TV-WEB-Series, Hindi Movies, and English 1080p.
 - **Kodi / VLC Playlist**: [`public/framevault-library.m3u`](./public/framevault-library.m3u) — M3U playlist export of your saved library.
 - **Full-Stack App (PWA)**: Run locally below for the desktop, Cinevia-inspired mobile layout, TV remote pairing, FFmpeg adaptive transcoding, IMDb seasons/episodes, and live multi-server FTP search.
+
+## GitHub Pages Deployment
+
+The included workflow (`.github/workflows/deploy-pages.yml`) automatically publishes a clean webfiles portal (`public/pages.html`) along with `framevault-web.html`, `framevault-tv.html`, and `framevault-library.m3u`:
+
+1. Push this repo to GitHub.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Once deployed, your Pages URL opens directly to the webfiles hub with one-click links to open or download every file and all four DhakaFlix directories.
 
 ## Core Features
 
