@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Framevault Web — FTP Media Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#141417;--el:#1c1c21;--line:#27272e;--fg:#f4f4f6;--muted:#a1a1aa;--accent:#e11d48}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:rgba(10,10,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.02em}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select,button{font:inherit;color:var(--fg);background:var(--el);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:28px 24px 64px}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:8px;margin-bottom:14px}
+.filter-btn{white-space:nowrap;padding:7px 14px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.filter-btn.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.art{aspect-ratio:16/10;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.art h3{font-size:19px;line-height:1.15}
+.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta{font-size:12px;color:var(--muted)}
+.syn{font-size:13px;color:#d4d4d8;flex:1}
+.actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.actions a,.actions button{font-size:12px;padding:7px 11px;border-radius:7px;text-decoration:none;border:1px solid var(--line);background:var(--el);color:var(--fg);font-weight:600}
+.actions .go{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row input{flex:1;min-width:220px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;max-width:920px;padding:18px}
+video{width:100%;max-height:68vh;background:#000;border-radius:8px;margin-top:12px}
+.sub-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12px}
+.sub-bar a{color:#fb7185;text-decoration:none;border:1px solid var(--line);padding:5px 9px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Framevault FTP Web</div>
+  <div class="controls">
+    <span id="syncStatus" style="font-size:12px;color:var(--muted)">Auto-syncing FTP…</span>
+    <input id="search" type="search" placeholder="Search FTP library...">
+  </div>
+</header>
+<main>
+  <div id="filters" class="filters"></div>
+  <div id="grid" class="grid"></div>
+  <div class="panel">
+    <strong>Play Direct FTP / HTTP Video URL</strong>
+    <div class="row">
+      <input id="streamUrl" placeholder="http://172.16.50.7/DHAKA-FLIX-7/... or http://172.16.50.12/... or .14/...">
+      <button id="playDirect" class="primary">Play Video</button>
+    </div>
+  </div>
+</main>
+<div id="playerModal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <strong id="playerTitle">Now Playing</strong>
+      <button id="closePlayer">Close</button>
+    </div>
+    <video id="videoEl" controls autoplay playsinline crossorigin="anonymous"></video>
+    <div class="sub-bar">
+      <label style="cursor:pointer;border:1px solid var(--line);padding:5px 10px;border-radius:6px;background:var(--el)">Load .SRT/.VTT<input id="subFile" type="file" accept=".srt,.vtt" style="display:none"></label>
+      <a id="osLink" target="_blank" rel="noopener noreferrer">OpenSubtitles</a>
+      <a id="dlLink" target="_blank" rel="noopener noreferrer">SubDL</a>
+      <a id="yifyLink" target="_blank" rel="noopener noreferrer">YIFY Subtitles</a>
+      <a id="podLink" target="_blank" rel="noopener noreferrer">Podnapisi</a>
+    </div>
+  </div>
+</div>
+<script id="fv-data" type="application/json">{"catalog":[],"sources":[{"id":"dhakaflix","name":"DhakaFlix (172.16.50.7 / .12 / .14)","shortName":"DhakaFlix","baseUrl":"http://172.16.50.7/DHAKA-FLIX-7/English%20Movies/"},{"id":"ebox","name":"Ebox Live (fs.ebox.live)","shortName":"fs.ebox.live","baseUrl":"http://fs.ebox.live/"},{"id":"ftp","name":"Custom FTP / FTPS","shortName":"FTP Server","baseUrl":""}],"servers":[]}</script>
+<script>
+(function(){
+  var STORAGE_KEY='framevault_webfile_catalog_v1';
+  var data=JSON.parse(document.getElementById('fv-data').textContent);
+  try{
+    var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    if(Array.isArray(saved)&&saved.length>0){
+      var seenS={};data.catalog.forEach(function(it){if(it.directUrl)seenS[it.directUrl]=1;});
+      saved.forEach(function(it){if(it.directUrl&&!seenS[it.directUrl]){seenS[it.directUrl]=1;data.catalog.unshift(it);}});
+    }
+  }catch(e){}
+  var active='all';
+  var subBlob=null;
+  var statusEl=document.getElementById('syncStatus');
+  function srcInfo(id){for(var i=0;i<data.sources.length;i++)if(data.sources[i].id===id)return data.sources[i];return data.sources[0];}
+  function safeUrl(u){try{var p=new URL(u);return(p.protocol==='https:'||p.protocol==='http:'||p.protocol==='ftp:')?p.href:'';}catch(e){return'';}}
+  function srtToVtt(t){var s=String(t||'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').trim();if(/^WEBVTT/i.test(s))return s;return 'WEBVTT\n\n'+s.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2')+'\n';}
+  function openPlayer(title,url){
+    document.getElementById('playerTitle').textContent=title;
+    var q=encodeURIComponent(title);
+    document.getElementById('osLink').href='https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-'+q;
+    document.getElementById('dlLink').href='https://subdl.com/search/'+q;
+    document.getElementById('yifyLink').href='https://yifysubtitles.ch/search?q='+q;
+    document.getElementById('podLink').href='https://www.podnapisi.net/subtitles/search/?keywords='+q;
+    var v=document.getElementById('videoEl');v.src=url;
+    document.getElementById('playerModal').classList.add('open');
+  }
+  function renderFilters(){
+    var f=document.getElementById('filters');f.textContent='';
+    [{id:'all',shortName:'All FTP Sources'}].concat(data.sources).forEach(function(s){
+      var b=document.createElement('button');
+      b.className='filter-btn'+(active===s.id?' active':'');
+      b.textContent=s.shortName;
+      b.onclick=function(){active=s.id;render();};
+      f.appendChild(b);
+    });
+  }
+  function render(){
+    renderFilters();
+    var q=(document.getElementById('search').value||'').toLowerCase().trim();
+    var grid=document.getElementById('grid');grid.textContent='';
+    var items=data.catalog.filter(function(it){
+      if(active!=='all'&&it.serviceId!==active)return false;
+      if(q&&it.title.toLowerCase().indexOf(q)===-1&&it.genre.toLowerCase().indexOf(q)===-1)return false;
+      return true;
+    });
+    items.forEach(function(it){
+      var s=srcInfo(it.serviceId);
+      var card=document.createElement('article');card.className='card';
+      var art=document.createElement('div');art.className='art';
+      var pal=it.palette||['#16161b','#444'];
+      art.style.background='linear-gradient(135deg,'+pal[0]+','+pal[1]+')';
+      var k=document.createElement('span');k.className='meta';k.style.color='#f4f4f6';k.textContent=it.kind+' · '+it.year;
+      var h=document.createElement('h3');h.textContent=it.title;
+      art.appendChild(k);art.appendChild(h);
+      var body=document.createElement('div');body.className='body';
+      var m=document.createElement('div');m.className='meta';m.textContent=s.name+' · '+it.genre+' · '+it.runtime;
+      var syn=document.createElement('p');syn.className='syn';syn.textContent=it.synopsis||'';
+      var act=document.createElement('div');act.className='actions';
+      var url=safeUrl(it.directUrl||s.baseUrl||'');
+      if(url&&/\.(mp4|webm|m4v|mov|mkv)(\?|$)/i.test(url)){
+        var pb=document.createElement('button');pb.className='go';pb.textContent='Play';
+        pb.onclick=function(){openPlayer(it.title,url);};act.appendChild(pb);
+      }
+      var subA=document.createElement('a');subA.href='https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-'+encodeURIComponent(it.title);
+      subA.target='_blank';subA.rel='noopener noreferrer';subA.textContent='Subtitles';act.appendChild(subA);
+      body.appendChild(m);body.appendChild(syn);body.appendChild(act);
+      card.appendChild(art);card.appendChild(body);grid.appendChild(card);
+    });
+  }
+  function parseLinks(html,baseUrl){
+    var out=[],re=/href=["']([^"'#]+)["']/gi,m;
+    while((m=re.exec(html))!==null){
+      var href=m[1];if(!/\.(mp4|mkv|webm|m4v|mov|avi)(\?|$)/i.test(href))continue;
+      try{
+        var abs=new URL(href,baseUrl).href;
+        var name=decodeURIComponent(abs.split('/').pop().split('?')[0]);
+        var clean=name.replace(/\.[^/.]+$/,'').replace(/[._-]+/g,' ').trim();
+        out.push({title:clean||name,url:abs,year:new Date().getFullYear(),kind:'Movie'});
+      }catch(e){}
+    }
+    return out;
+  }
+  function mergeFiles(portalUrl,files){
+    var isEbox=portalUrl.indexOf('ebox')!==-1;
+    var isTv=portalUrl.indexOf('TV-WEB-Series')!==-1||portalUrl.indexOf('172.16.50.12')!==-1;
+    var isHindi=portalUrl.indexOf('Hindi')!==-1;
+    var isEn1080=portalUrl.indexOf('1080p')!==-1||portalUrl.indexOf('172.16.50.14')!==-1;
+    var svc=isEbox?'ebox':'dhakaflix';
+    var genre=isTv?'TV Series':isHindi?'Hindi Movies':isEn1080?'English Movies (1080p)':isEbox?'BDIX Cinema':'English Movies';
+    var pal=isEbox?['#091E2E','#256B8A']:isTv?['#1B130B','#B87B3A']:isHindi?['#171B21','#7A3238']:isEn1080?['#0F1D2B','#1D4ED8']:['#131F2B','#B46828'];
+    var seen={};data.catalog.forEach(function(it){if(it.directUrl)seen[it.directUrl]=1;});
+    var added=0;
+    files.forEach(function(f){
+      if(!f.url||seen[f.url])return;seen[f.url]=1;added++;
+      data.catalog.unshift({
+        id:'auto-'+Date.now()+'-'+added,title:f.title,kind:isTv?'Series':(f.kind||'Movie'),
+        year:f.year||new Date().getFullYear(),runtime:'FTP Stream',rating:'NR',
+        genre:genre,synopsis:'Auto-synced from '+portalUrl,serviceId:svc,
+        directUrl:f.url,subtitleUrl:f.subtitleUrl||'',palette:pal
+      });
+    });
+    if(added>0){
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data.catalog.filter(function(i){return i.directUrl;}).slice(0,250)));}catch(e){}
+      render();
+    }
+    return added;
+  }
+  async function autoSync(){
+    var portals=[
+      'http://172.16.50.7/DHAKA-FLIX-7/English%20Movies/',
+      'http://172.16.50.12/DHAKA-FLIX-12/TV-WEB-Series/',
+      'http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/',
+      'http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/',
+      'http://fs.ebox.live/'
+    ];
+    var totalAdded=0,syncedCount=0;
+    for(var i=0;i<portals.length;i++){
+      var p=portals[i];
+      try{
+        if(location.protocol==='http:'||location.protocol==='https:'){
+          var r=await fetch('/api/index/fetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:p})});
+          if(r.ok){var j=await r.json();if(Array.isArray(j.files)){totalAdded+=mergeFiles(p,j.files);syncedCount++;continue;}}
+        }
+      }catch(e){}
+      try{
+        var r2=await fetch(p);
+        if(r2.ok){var html=await r2.text();totalAdded+=mergeFiles(p,parseLinks(html,p));syncedCount++;}
+      }catch(e){}
+    }
+    if(syncedCount>0){statusEl.textContent=totalAdded>0?'Auto-synced +'+totalAdded+' new titles':'FTP library up to date';}
+    else{statusEl.textContent='Using saved library (auto-syncs on ISP Wi-Fi)';}
+  }
+  document.getElementById('search').addEventListener('input',render);
+  document.getElementById('playDirect').addEventListener('click',function(){
+    var s=safeUrl(document.getElementById('streamUrl').value.trim());if(!s)return;
+    openPlayer('FTP Stream',s);
+  });
+  document.getElementById('subFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(function(txt){
+      var v=document.getElementById('videoEl');
+      if(subBlob)URL.revokeObjectURL(subBlob);
+      subBlob=URL.createObjectURL(new Blob([srtToVtt(txt)],{type:'text/vtt'}));
+      var old=v.querySelector('track');if(old)old.remove();
+      var tr=document.createElement('track');tr.kind='subtitles';tr.label=f.name;tr.src=subBlob;tr.default=true;
+      v.appendChild(tr);
+    });
+  });
+  document.getElementById('closePlayer').addEventListener('click',function(){
+    var v=document.getElementById('videoEl');v.pause();v.removeAttribute('src');v.load();
+    document.getElementById('playerModal').classList.remove('open');
+  });
+  render();
+  autoSync();
+})();
+</script>
+</body>
+</html>

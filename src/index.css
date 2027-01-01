@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #000000;
+  --color-surface: #121214;
+  --color-surface-elevated: #1C1C20;
+  --color-hairline: #26262B;
+  --color-crimson: #E50914;
+  --color-crimson-hover: #F42530;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #F5F5F7;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #000000;
+    background-image: radial-gradient(
+      55% 42% at 92% 0%,
+      rgba(15, 52, 58, 0.24) 0%,
+      rgba(0, 0, 0, 0) 72%
+    );
+    background-attachment: fixed;
+    color: #F5F5F7;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Clean hidden/minimal scrollbars for horizontal living-room shelves */
+.shelf-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #26262B transparent;
+}
+.shelf-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+.shelf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.shelf-scroll::-webkit-scrollbar-thumb {
+  background: #26262B;
+  border-radius: 9999px;
+}
+.shelf-scroll::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

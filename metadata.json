@@ -1,0 +1,6 @@
+{
+  "name": "Framevault",
+  "description": "Cinema streaming hub with custom service routing, direct FTP playback, installable app, standalone webfile, and lightweight TV client.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
